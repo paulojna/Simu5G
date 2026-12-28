@@ -16,8 +16,13 @@
     	<step-length value="1"/>
     </time>
 
-    <report>
+    <processing>
+        <scale value="0.5"/>
+    </processing>
+
+     <report>
         <xml-validation value="never"/>
-        <xml-validation.net value="never"/>
+        <no-warnings value="true"/>
     </report>
+    
 </configuration>

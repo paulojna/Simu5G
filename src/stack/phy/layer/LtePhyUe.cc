@@ -503,6 +503,7 @@ void LtePhyUe::doHandover()
         LteMacEnb* newMacEnb =  check_and_cast<LteMacEnb*>(getSimulation()->getModule(binder_->getOmnetId(candidateMasterId_))->getSubmodule("cellularNic")->getSubmodule("mac"));
         CellInfo* newCellInfo = newMacEnb->getCellInfo();
         newCellInfo->attachUser(nodeId_);
+	newCellInfo->setUePosition(nodeId_, getRadioPosition());
         cellInfo_ = newCellInfo;
         if (oldCellInfo == NULL)
         {

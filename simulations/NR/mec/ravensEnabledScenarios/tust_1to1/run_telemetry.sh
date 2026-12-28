@@ -10,10 +10,12 @@
 CONFIG=${1:-P1_CollectHistory}
 START_RUN=${2:-0}
 END_RUN=${3:-199}
+VEINS=../../../../../../veins-5.3.1
+VEINS_INET=../../../../../../veins-5.3.1/subprojects/veins_inet
 
 # Each run spawns its own SUMO through veins_launchd, so one job costs
 # roughly two cores. 6 jobs on 16 cores. Raise it only after watching `top`.
-MAX_JOBS=6
+MAX_JOBS=7
 
 mkdir -p logs
 
@@ -41,13 +43,13 @@ for r in $(seq $START_RUN $END_RUN); do
 
     echo "Starting run $r"
     opp_run -r $r -c $CONFIG -m -u Cmdenv \
-        -n ../../../../../emulation:../../../..:../../../../../src:../../../../../../inet/examples:../../../../../../inet/showcases:../../../../../../inet/src:../../../../../../inet/tests/validation:../../../../../../inet/tests/networks:../../../../../../inet/tutorials:../../../../../../veins/examples/veins:../../../../../../veins/src/veins:../../../../../../veins_inet/src/veins_inet:../../../../../../veins_inet/examples/veins_inet \
+        -n ../../../../../emulation:../../../..:../../../../../src:../../../../../../inet4.5/examples:../../../../../../inet4.5/showcases:../../../../../../inet4.5/src:../../../../../../inet4.5/tests/validation:../../../../../../inet4.5/tests/networks:../../../../../../inet4.5/tutorials:$VEINS/examples/veins:$VEINS/src/veins:$VEINS_INET/src/veins_inet:$VEINS_INET/examples/veins_inet \
         -x 'inet.applications.voipstream;inet.common.selfdoc;inet.emulation;inet.examples.emulation;inet.examples.voipstream;inet.linklayer.configurator.gatescheduling.z3;inet.showcases.emulation;inet.showcases.visualizer.osg;inet.transportlayer.tcp_lwip;inet.visualizer.osg' \
-        --image-path=../../../../../images:../../../../../../inet/images:../../../../../../veins/images:../../../../../../veins_inet/images \
+        --image-path=../../../../../images:../../../../../../inet4.5/images:../../../../../../veins/images:../../../../../../veins_inet/images \
         -l ../../../../../src/simu5g \
-        -l ../../../../../../inet/src/INET \
-        -l ../../../../../../veins/src/veins \
-        -l ../../../../../../veins_inet/src/veins_inet \
+        -l ../../../../../../inet4.5/src/INET \
+        -l $VEINS/src/veins \
+        -l $VEINS_INET/src/veins_inet \
         -s \
         --cmdenv-redirect-output=false \
         --record-eventlog=false \

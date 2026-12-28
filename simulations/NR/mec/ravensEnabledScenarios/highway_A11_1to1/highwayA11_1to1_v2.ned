@@ -152,12 +152,12 @@ network highwayA11_1to1_v2
                 mecHost6.ppp++ <--> Eth10G { delay = 0.001s; } <--> iUpf6.pppg++;
 
                 // iUPF to central UPF links
-                iUpf1.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
-                iUpf2.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
-                iUpf3.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
-                iUpf4.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
-                iUpf5.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
-                iUpf6.pppg++ <--> Eth10G {  delay = 0.003s; } <--> core_router.pppg++;
+                iUpf1.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
+                iUpf2.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
+                iUpf3.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
+                iUpf4.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
+                iUpf5.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
+                iUpf6.pppg++ <--> Eth10G {  delay = 0.01s; } <--> core_router.pppg++;
 
                 // iUPF to gNB (user-plane) links
                 iUpf1.pppg++ <--> Eth10G {  delay = 0.001s; } <--> gnb1.ppp;
@@ -185,9 +185,9 @@ network highwayA11_1to1_v2
                 server.hostOutGate --> mecOrchestrator.fromRavensController;
 
                 // X2 connections
-                gnb1.x2++ <--> Eth10G {  delay = 0.003s; } <--> gnb2.x2++;
-                gnb2.x2++ <--> Eth10G {  delay = 0.003s; } <--> gnb3.x2++;
-                gnb3.x2++ <--> Eth10G {  delay = 0.003s; } <--> gnb4.x2++;
-                gnb4.x2++ <--> Eth10G {  delay = 0.003s; } <--> gnb5.x2++;
-                gnb5.x2++ <--> Eth10G {  delay = 0.003s; } <--> gnb6.x2++;
+                gnb1.x2++ <--> Eth10G {  delay = 0.01s; } <--> gnb2.x2++;
+                gnb2.x2++ <--> Eth10G {  delay = 0.01s; } <--> gnb3.x2++;
+                gnb3.x2++ <--> Eth10G {  delay = 0.01s; } <--> gnb4.x2++;
+                gnb4.x2++ <--> Eth10G {  delay = 0.01s; } <--> gnb5.x2++;
+                gnb5.x2++ <--> Eth10G {  delay = 0.01s; } <--> gnb6.x2++;
 }
