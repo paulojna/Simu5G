@@ -231,6 +231,7 @@ void MigrateOnPrediction::reactOnUpdate(const std::vector<MigrationPrediction>& 
         ScheduledPrediction scheduled;
         scheduled.msg = msg;
         scheduled.observedAt = pred.observedAt;
+        scheduled.arrivedAt = simTime();
         scheduled.expectedAt = pred.expectedAt;
         scheduled.modelId = pred.modelId;
         scheduled.late = late;
@@ -272,6 +273,7 @@ void MigrateOnPrediction::handleScheduledEvent(cMessage* msg)
     decision.ueAddress = canonicalUeAddress(ueAddress);
     decision.trigger = DecisionTrigger::Prediction;
     decision.observedAt = scheduled.observedAt;
+    decision.arrivedAt = scheduled.arrivedAt;
     decision.expectedAt = scheduled.expectedAt;
     decision.modelId = scheduled.modelId;
     decision.fromMEHId = oldMEHId;

@@ -67,6 +67,7 @@ class MigrateOnPrediction : public ReactionOnUpdate
     struct ScheduledPrediction {
         omnetpp::cMessage* msg = nullptr;
         omnetpp::simtime_t observedAt = -1;
+        omnetpp::simtime_t arrivedAt = -1;
         omnetpp::simtime_t expectedAt = -1;
         std::string modelId;
         bool late = false;

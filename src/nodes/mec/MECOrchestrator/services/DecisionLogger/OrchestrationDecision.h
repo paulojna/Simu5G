@@ -75,6 +75,9 @@ struct OrchestrationDecision {
     // intervals.
     omnetpp::simtime_t observedAt = -1;
 
+    // Predictions only. When the prediction reached the orchestrator.
+    omnetpp::simtime_t arrivedAt = -1;
+
     // Predictions only. The moment the change was expected. Against observedAt it
     // gives the horizon the model actually delivered; against decidedAt it shows
     // whether enough of that horizon survived the pipeline to act on.
@@ -164,20 +167,54 @@ inline std::string decisionCsvQuoted(const std::string& text)
 
 // Header and row are written next to each other, and in the same field order, so a
 // column cannot end up under the wrong name.
+//
+// The times use the symbols of the thesis (Section 5.5), and are left empty in the
+// rows where they do not apply:
+//
+//   time     when the row was written; it has no symbol of its own
+//   t_obs    the observation behind the row. Prediction: the newest one used by the
+//            model (t in the thesis). Event: the first one that saw the change
+//   t_p      the prediction reached the orchestrator
+//   t_h_hat  predicted handover
+//   t_h      actual handover. Only the oracle knows it; for the other strategies it
+//            comes from the servingCell vector
+//   t_m      the migration started
+//   t_s      the application is available on the target MEH: t_m + migration time
+//
+// A migration has two rows with the same requestNumber. t_m and t_s are in the first
+// one (Initiated). The time of the second one (Success or Failed) is the confirmation
+// by the UE, which is later than t_s.
 inline std::string decisionCsvHeader()
 {
-    return "decidedAt,ueAddress,trigger,observedAt,expectedAt,modelId,"
-           "kind,fromMEH,toMEH,outcome,requestNumber,reason";
+    return "time,ueAddress,trigger,t_obs,t_p,t_h_hat,t_h,t_m,t_s,modelId,"
+           "kind,sourceMEH,targetMEH,outcome,requestNumber,reason";
 }
 
-inline std::string decisionCsvRow(const OrchestrationDecision& decision)
+inline std::string decisionCsvRow(const OrchestrationDecision& decision, omnetpp::simtime_t migrationTime)
 {
+    omnetpp::simtime_t actualHandover = -1, migrationStart = -1, available = -1;
+
+    if (decision.trigger == DecisionTrigger::ActualHandover) {
+        // The oracle: everything happens at the handover.
+        actualHandover = decision.decidedAt;
+        if (decision.outcome == DecisionOutcome::Success)
+            migrationStart = available = decision.decidedAt;
+    }
+    else if (decision.kind == DecisionKind::Migrate && decision.outcome == DecisionOutcome::Initiated) {
+        migrationStart = decision.decidedAt;
+        available = decision.decidedAt + migrationTime;
+    }
+
     std::ostringstream row;
     row << decisionCsvTime(decision.decidedAt)   << ","
         << decision.ueAddress                    << ","
         << decisionTriggerName(decision.trigger) << ","
         << decisionCsvTime(decision.observedAt)  << ","
+        << decisionCsvTime(decision.arrivedAt)   << ","
         << decisionCsvTime(decision.expectedAt)  << ","
+        << decisionCsvTime(actualHandover)       << ","
+        << decisionCsvTime(migrationStart)       << ","
+        << decisionCsvTime(available)            << ","
         << decision.modelId                      << ","
         << decisionKindName(decision.kind)       << ","
         << decision.fromMEHId                    << ","

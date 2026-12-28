@@ -9,7 +9,8 @@ namespace simu5g {
 
 using namespace omnetpp;
 
-DecisionLogger::DecisionLogger(const std::string& basePath)
+DecisionLogger::DecisionLogger(const std::string& basePath, omnetpp::simtime_t migrationTime)
+    : migrationTime_(migrationTime)
 {
     std::string runNumber = std::to_string(getEnvir()->getConfigEx()->getActiveRunNumber());
     std::string dirPath = basePath + "run_" + runNumber + "/";
@@ -58,7 +59,7 @@ void DecisionLogger::record(const OrchestrationDecision& decision)
     if (!file_.is_open())
         return;
 
-    file_ << decisionCsvRow(decision) << std::endl;
+    file_ << decisionCsvRow(decision, migrationTime_) << std::endl;
 }
 
 } // namespace simu5g

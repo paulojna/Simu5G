@@ -24,7 +24,8 @@ namespace simu5g {
 class DecisionLogger {
   public:
     // Opens run_<N>/run_<N>_decisions.csv beneath basePath and writes the header.
-    explicit DecisionLogger(const std::string& basePath);
+    // migrationTime is used only to write t_s, see decisionCsvHeader().
+    DecisionLogger(const std::string& basePath, omnetpp::simtime_t migrationTime);
     ~DecisionLogger();
 
     DecisionLogger(const DecisionLogger&) = delete;
@@ -42,6 +43,7 @@ class DecisionLogger {
   private:
     std::ofstream file_;
     std::string fileName_;
+    omnetpp::simtime_t migrationTime_;
 };
 
 } // namespace simu5g

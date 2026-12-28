@@ -115,7 +115,7 @@ T* safe_check_and_cast(U* ptr) {
         // Before the strategies, which record through it from their first event.
         std::string decisionLogPath = par("decisionLogPath").stringValue();
         if (!decisionLogPath.empty()) {
-            decisionLogger_ = std::make_unique<DecisionLogger>(decisionLogPath);
+            decisionLogger_ = std::make_unique<DecisionLogger>(decisionLogPath, migrationTime_);
             EV << "MecOrchestrator::initialize - decisions recorded in "
                << decisionLogger_->getFileName() << endl;
         }
