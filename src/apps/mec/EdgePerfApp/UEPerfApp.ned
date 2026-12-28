@@ -29,6 +29,9 @@ simple UEPerfApp like IApp
         //autoscheduling infos
         double period @unit("s") = default(0.1s);
         double timeout @unit("s") = default(1s);
+        // How long the old instance is kept after switching to a new one, so that
+        // requests already on their way to it can still be answered.
+        double releaseDelay @unit("s") = default(0.5s);
         double startTime @unit("s") = default(0s);
         double stopTime @unit("s") = default(120s);
 

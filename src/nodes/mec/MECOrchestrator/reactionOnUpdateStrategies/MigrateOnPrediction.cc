@@ -53,9 +53,7 @@ MigrateOnPrediction::~MigrateOnPrediction()
 //
 // Also visible per decision — a row whose reason says the prediction was late —
 // but as a scalar it can be read across thirty repetitions without parsing every
-// log. Zero is the expected value for the oracle arm, which delivers every move
-// with a second of slack over migrationTime: a non-zero count there means the
-// lead time is misconfigured or the trace no longer describes the run.
+// log.
 void MigrateOnPrediction::onRunFinished()
 {
     owner_->recordScalar("latePredictions", latePredictions_);
@@ -281,7 +279,7 @@ void MigrateOnPrediction::handleScheduledEvent(cMessage* msg)
 
     if (type == MIGRATE_APP_EXIT)
     {
-        // Recorded, never executed — decided in item 2 of meo-plan.md. Acting on
+        // Recorded, never executed. Acting on
         // a predicted exit deletes the application of a user that may not leave,
         // and nothing recreates it: the user is dark for the rest of the run, in
         // this arm alone. Waiting costs nothing measurable, since the confirmed

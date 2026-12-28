@@ -76,6 +76,7 @@ class MECOrchestratorMessage;
 class SelectionPolicyBase;
 class ReactionOnUpdate;
 class LearningStrategy;
+class OracleStrategy;
 
 //
 // This module implements the MEC orchestrator of a MEC system.
@@ -107,6 +108,10 @@ class MecOrchestrator : public cSimpleModule, public IOrchestratorApi {
   //
   // Not owned: reactionOnUpdate_ deletes it.
   LearningStrategy *learningStrategy_;
+
+  // The same, for the Oracle strategy: it is asked where to place a new
+  // application. Not owned either.
+  OracleStrategy *oracleStrategy_;
 
   //------------------------------------
   // Binder module

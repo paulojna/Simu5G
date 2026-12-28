@@ -32,7 +32,10 @@ enum class DecisionTrigger {
     // and Prediction because it rests on neither: the engine decides from a
     // whole telemetry window, so its observedAt is the end of that window
     // rather than the moment of any one observation.
-    LearningAction
+    LearningAction,
+    // The handover itself, read from the UE's radio at the instant it completes.
+    // Only the oracle has this.
+    ActualHandover
 };
 
 // What was chosen. None is a decision in its own right and the most important one to
@@ -105,6 +108,7 @@ inline const char *decisionTriggerName(DecisionTrigger trigger)
         case DecisionTrigger::AppRequest:     return "AppRequest";
         case DecisionTrigger::PendingRequest: return "PendingRequest";
         case DecisionTrigger::LearningAction: return "LearningAction";
+        case DecisionTrigger::ActualHandover: return "ActualHandover";
     }
     return "Unknown";
 }

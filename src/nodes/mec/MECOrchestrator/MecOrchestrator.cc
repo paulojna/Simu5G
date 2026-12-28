@@ -33,6 +33,7 @@
 #include "nodes/mec/MECOrchestrator/reactionOnUpdateStrategies/MigrateOnChange.h"
 #include "nodes/mec/MECOrchestrator/reactionOnUpdateStrategies/MigrateOnPrediction.h"
 #include "nodes/mec/MECOrchestrator/reactionOnUpdateStrategies/LearningStrategy.h"
+#include "nodes/mec/MECOrchestrator/reactionOnUpdateStrategies/OracleStrategy.h"
 
 #include "apps/mec/RavensApps/RavensControlPacket_m.h"
 
@@ -68,6 +69,7 @@ T* safe_check_and_cast(U* ptr) {
         userPresence_.clear();
         reactionOnUpdate_ = nullptr;
         learningStrategy_ = nullptr;
+        oracleStrategy_ = nullptr;
         // NEW
         mecAppRegistry_ = nullptr;
         mecAppLifecycleManager_ = nullptr;
@@ -185,6 +187,14 @@ T* safe_check_and_cast(U* ptr) {
                 par("learningEngineTimeout").doubleValue());
             reactionOnUpdate_ = learningStrategy_;
         }
+        else if (!strcmp(par("reactionStrategy"), "Oracle"))
+        {
+            // No migration manager: the oracle has no migration time to manage.
+            oracleStrategy_ = new OracleStrategy(
+                static_cast<IOrchestratorApi *>(this), this, mecAppRegistry_.get(),
+                mecAppLifecycleManager_.get(), mecHosts);
+            reactionOnUpdate_ = oracleStrategy_;
+        }
         else
             throw cRuntimeError("MecOrchestrator::initialize - Reaction strategy %s not present!", par("reactionStrategy").stringValue());
 
@@ -247,7 +257,9 @@ T* safe_check_and_cast(U* ptr) {
                 MigrateTimeoutMessage* timeoutMsg = check_and_cast<MigrateTimeoutMessage*>(msg);
                 mecAppMigrationManager_->handleMigrationTimeout(timeoutMsg->getRequestNumber());
             }
-            else if (strcmp(msg->getName(), "ScheduledMigration") == 0)
+            else if (strcmp(msg->getName(), "ScheduledMigration") == 0
+                     || strcmp(msg->getName(), "OracleCellChange") == 0
+                     || strcmp(msg->getName(), "OracleRelease") == 0)
             {
                 reactionOnUpdate_->handleScheduledEvent(msg);
             }
@@ -343,6 +355,13 @@ T* safe_check_and_cast(U* ptr) {
         /* Handling CREATE_CONTEXT_APP */
         if (!strcmp(lcmMsg->getType(), CREATE_CONTEXT_APP))
         {
+            // The oracle places a new application by the cell serving the user now.
+            // The other strategies only know what RAVENS last reported.
+            if (oracleStrategy_ != nullptr) {
+                std::string ueAddress = check_and_cast<CreateContextAppMessage *>(lcmMsg)->getUeIpAddress();
+                userPresence_[ueAddress].currentMEH = oracleStrategy_->getServingHost(ueAddress);
+            }
+
             LifecycleResult result = mecAppLifecycleManager_->startApplication(lcmMsg);
             if(result.success) {
                 //std::cout << "MecOrchestrator::handleUALCMPMessage - CREATE_CONTEXT_APP success, contextId: " << result.contextId << std::endl;

@@ -4,13 +4,11 @@
 #
 # Usage:
 #   ./run_arms.sh P2_Reactive               # runs 0-49
-#   ./run_arms.sh P6_ReactiveDeterministic
-#   ./run_arms.sh P5_Oracle
+#   ./run_arms.sh P7_OracleHandover
 #   ./run_arms.sh P3_Proactive
 #   ./run_arms.sh P4_ProactiveNoFallback
 #   ./run_arms.sh P2_Reactive 0 9           # override the range
 #
-# Order matters: P6 before P5 (P5 needs oracleTraces built from P6).
 # Run it inside tmux. Re-running skips repetitions that already finished.
 
 CONFIG=$1
@@ -18,6 +16,12 @@ START_RUN=${2:-0}
 END_RUN=${3:-49}
 
 MAX_JOBS=6
+
+# The same INET and Veins the library is linked with. Loading another copy of
+# Veins next to it puts the same code in memory twice.
+INET=../../../../../../inet4.5
+VEINS=../../../../../../veins-5.3.1
+VEINS_INET=$VEINS/subprojects/veins_inet
 
 if [ -z "$CONFIG" ]; then
     echo "usage: $0 <config> [start] [end]"
@@ -29,7 +33,7 @@ mkdir -p logs
 # veins_launchd must be up; it forks per client and gives each run its own SUMO.
 if ! pgrep -f veins_launchd > /dev/null; then
     echo "ERROR: veins_launchd is not running. Start it first:"
-    echo "  ../../../../../../veins/bin/veins_launchd -c sumo -vv &"
+    echo "  $VEINS/bin/veins_launchd -c sumo -vv &"
     exit 1
 fi
 
@@ -41,17 +45,6 @@ case "$CONFIG" in *Proactive*)
         echo "Nothing is listening. Without it the run silently goes reactive."
         exit 1
     fi
-esac
-
-# The oracle reads one trace per repetition, built from P6 at the same seed.
-case "$CONFIG" in *Oracle*)
-    for r in $(seq $START_RUN $END_RUN); do
-        if [ ! -f "oracleTraces/$r.csv" ]; then
-            echo "ERROR: missing oracleTraces/$r.csv"
-            echo "Run P6_ReactiveDeterministic first, then build the traces."
-            exit 1
-        fi
-    done
 esac
 
 echo "Config: $CONFIG   runs $START_RUN-$END_RUN   $MAX_JOBS at a time"
@@ -69,13 +62,13 @@ for r in $(seq $START_RUN $END_RUN); do
 
     echo "Starting run $r"
     opp_run -r $r -c $CONFIG -m -u Cmdenv \
-        -n ../../../../../emulation:../../../..:../../../../../src:../../../../../../inet/examples:../../../../../../inet/showcases:../../../../../../inet/src:../../../../../../inet/tests/validation:../../../../../../inet/tests/networks:../../../../../../inet/tutorials:../../../../../../veins/examples/veins:../../../../../../veins/src/veins:../../../../../../veins_inet/src/veins_inet:../../../../../../veins_inet/examples/veins_inet \
+        -n ../../../../../emulation:../../../..:../../../../../src:$INET/examples:$INET/showcases:$INET/src:$INET/tests/validation:$INET/tests/networks:$INET/tutorials:$VEINS/examples/veins:$VEINS/src/veins:$VEINS_INET/src/veins_inet:$VEINS_INET/examples/veins_inet \
         -x 'inet.applications.voipstream;inet.common.selfdoc;inet.emulation;inet.examples.emulation;inet.examples.voipstream;inet.linklayer.configurator.gatescheduling.z3;inet.showcases.emulation;inet.showcases.visualizer.osg;inet.transportlayer.tcp_lwip;inet.visualizer.osg' \
-        --image-path=../../../../../images:../../../../../../inet/images:../../../../../../veins/images:../../../../../../veins_inet/images \
+        --image-path=../../../../../images:$INET/images:$VEINS/images:$VEINS_INET/images \
         -l ../../../../../src/simu5g \
-        -l ../../../../../../inet/src/INET \
-        -l ../../../../../../veins/src/veins \
-        -l ../../../../../../veins_inet/src/veins_inet \
+        -l $INET/src/INET \
+        -l $VEINS/src/veins \
+        -l $VEINS_INET/src/veins_inet \
         -s \
         --cmdenv-redirect-output=false \
         --record-eventlog=false \

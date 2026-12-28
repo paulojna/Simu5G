@@ -65,6 +65,11 @@ class UEPerfApp: public cSimpleModule
     inet::L3Address mecAppAddress_;
     int mecAppPort_;
 
+    // Used by switchMecApp() only: whether the start reply has arrived, and
+    // whether the application was moved before it did.
+    bool started_ = false;
+    bool switchedBeforeStart_ = false;
+
     std::string mecAppName;
 
     // map to store the UE Requests while they are not confirmed
@@ -103,6 +108,11 @@ class UEPerfApp: public cSimpleModule
   public:
     ~UEPerfApp();
     UEPerfApp();
+
+    // Oracle only: points the UE at another instance immediately, by a direct
+    // call. The other strategies use the MEH_CHANGE message, handled by
+    // handleChangeMecHost().
+    void switchMecApp(const inet::L3Address& address, int port);
 
   protected:
 

@@ -58,9 +58,8 @@ simple RavensAgentApp like IMECApp, IApp
         double telemetryInterval @unit(s) = default(3s);
 
         // Consecutive present LS samples (1s each) required before an ENTRY is
-        // reported to the Controller. Symmetric with exitConfirmSamples by design —
-        // see ravens-plan.md, "Event reporting", for why an asymmetric threshold
-        // is unsafe.
+        // reported to the Controller. Keep it equal to exitConfirmSamples: an
+        // asymmetric threshold is unsafe.
         int entryConfirmSamples = default(2);
         // Consecutive absent LS samples (1s each) required before an EXIT is
         // reported to the Controller.

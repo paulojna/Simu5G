@@ -62,7 +62,7 @@ void MigrateOnChange::reactOnUpdate(const UserEvent &event)
             EV << "MigrateOnChange::reactOnUpdate - Migration failed: " << result.errorMessage << endl;
             // Migration failed - UE continues using old MEH endpoint.
             // Deliberately nothing else: the old instance never stopped serving,
-            // and the failure is now in the decision log. See item 3 of meo-plan.md.
+            // and the failure is recorded in the decision log.
         }
         else
         {

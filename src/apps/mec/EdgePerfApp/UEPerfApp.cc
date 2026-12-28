@@ -330,7 +330,7 @@ void UEPerfApp::handleChangeMecHost(cMessage* msg)
 
     //delete packet;
 
-    // schedule an ack message to be sent to the device app in 3 seconds
+    // the ack makes the orchestrator remove the old instance, so it waits for the release delay
     //AckDelay *ackDelay = new AckDelay("AckDelay");
     //ackDelay->setSno(pkt->getRequestNumber());
 
@@ -338,7 +338,7 @@ void UEPerfApp::handleChangeMecHost(cMessage* msg)
     // convert ackDelay to cMessage
     cMessage *ack_delay = new cMessage("AckDelay");
     ack_delay->setContextPointer(ack_packet);
-    scheduleAt(simTime() + 3, ack_delay);
+    scheduleAt(simTime() + par("releaseDelay").doubleValue(), ack_delay);
 
     delete packet;
 }
@@ -351,8 +351,13 @@ void UEPerfApp::handleAckStartMECRequestApp(cMessage* msg)
 
     if(pkt->getResult() == true)
     {
-        mecAppAddress_ = L3AddressResolver().resolve(pkt->getIpAddress());
-        mecAppPort_ = pkt->getPort();
+        // If the oracle moved the application while this reply was on its way,
+        // the address in the reply is already the old one.
+        if (!switchedBeforeStart_) {
+            mecAppAddress_ = L3AddressResolver().resolve(pkt->getIpAddress());
+            mecAppPort_ = pkt->getPort();
+        }
+        started_ = true;
         EV << "UEPerfApp::handleAckStartMECRequestApp - Received " << pkt->getType() << " type RequestPacket. mecApp instance is at: "<< mecAppAddress_<< ":" << mecAppPort_ << endl;
         cancelEvent(selfStart_);
         //scheduling sendStopMEWarningAlertApp()
@@ -511,6 +516,15 @@ void UEPerfApp::handleUeTimeoutMessage(UeTimeoutMessage* msg)
     delete msg;
 }
 
+
+void UEPerfApp::switchMecApp(const inet::L3Address& address, int port)
+{
+    Enter_Method_Silent();
+    setMecAppAddress(address);
+    setMecAppPort(port);
+    if (!started_)
+        switchedBeforeStart_ = true;
+}
 
 void UEPerfApp::setMecAppAddress(L3Address mecAppAddress)
 {

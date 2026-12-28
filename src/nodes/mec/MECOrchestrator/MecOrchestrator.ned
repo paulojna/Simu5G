@@ -33,6 +33,8 @@ simple MecOrchestrator
         //   RemoveOnExit        - events, and only departures
         //   MigrateOnChange     - events (reactive)
         //   MigrateOnPrediction - events and predictions (proactive)
+        //   Oracle              - only departures from RAVENS; moves the application
+        //                         at the instant of the real handover (best case)
         string reactionStrategy = default("MigrateOnPrediction");
         // MigrateOnPrediction only. Whether a confirmed handover still moves the
         // application when the model did not predict it, or predicted it too late.
