@@ -3,7 +3,7 @@
 # Run one evaluation arm. (P1_CollectHistory has its own script.)
 #
 # Usage:
-#   ./run_arms.sh P2_Reactive               # runs 0-49
+#   ./run_arms.sh P2_Reactive               # runs 0-47 (4 rounds of 12)
 #   ./run_arms.sh P7_OracleHandover
 #   ./run_arms.sh P3_Proactive
 #   ./run_arms.sh P4_ProactiveNoFallback
@@ -13,7 +13,7 @@
 
 CONFIG=$1
 START_RUN=${2:-0}
-END_RUN=${3:-49}
+END_RUN=${3:-47}
 
 MAX_JOBS=12
 
