@@ -311,15 +311,24 @@ void MecAppBase::releaseSockets()
     // owning module — Enter_Method_Silent() switches the context so it is.
     Enter_Method_Silent();
 
-    // destroy() rather than close(): close() starts a shutdown handshake that
+    // abort() rather than close(): close() starts a shutdown handshake that
     // needs this module to still be here to finish it, and it is about to be
-    // deleted. destroy() drops the socket at the transport layer immediately,
+    // deleted. abort() drops the connection at the transport layer immediately,
     // which is the whole point — an id still registered there is what produces
     // the dispatcher loop described in the header.
+    //
+    // And abort() rather than destroy(): both drop our side without sending
+    // anything back to this module, but only abort() sends a TCP reset. Without it
+    // the MEC service never learns that the app is gone and keeps its side of the
+    // connection until the end of the run. With one app deleted per migration,
+    // that made long runs use more and more memory.
     for (auto& [socketId, socket] : sockets_.getMap()) {
         if (socket != nullptr) {
-            EV << "MecAppBase::releaseSockets - destroying socket " << socketId << endl;
-            socket->destroy();
+            EV << "MecAppBase::releaseSockets - releasing socket " << socketId << endl;
+            if (auto tcpSocket = dynamic_cast<inet::TcpSocket *>(socket))
+                tcpSocket->abort();
+            else
+                socket->destroy();
         }
     }
 }

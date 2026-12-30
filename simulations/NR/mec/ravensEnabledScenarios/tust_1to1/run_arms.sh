@@ -15,7 +15,7 @@ CONFIG=$1
 START_RUN=${2:-0}
 END_RUN=${3:-49}
 
-MAX_JOBS=6
+MAX_JOBS=12
 
 # The same INET and Veins the library is linked with. Loading another copy of
 # Veins next to it puts the same code in memory twice.
